@@ -1,11 +1,12 @@
-const DEFAULTS = { enabled: true, linesPerBlock: 1, fixTranslated: true };
+const DEFAULTS = { enabled: true, linesPerBlock: 1, fixTranslated: true, keepVisible: true };
 
 const enabledInput = document.getElementById('enabled');
 const fixTranslatedInput = document.getElementById('fixTranslated');
+const keepVisibleInput = document.getElementById('keepVisible');
 const lineInputs = [...document.querySelectorAll('input[name="lines"]')];
 const subRows = [...document.querySelectorAll('.row.sub')];
 
-// 블록 표시를 끄면 나머지 설정은 의미가 없으므로 비활성화한다.
+// 블록 표시를 끄면 그에 딸린 설정(줄 수, 번역 자막 문장 정리)은 의미가 없으므로 비활성화한다.
 function setSubEnabled(enabled) {
   for (const row of subRows) row.classList.toggle('disabled', !enabled);
   for (const input of [...lineInputs, fixTranslatedInput]) input.disabled = !enabled;
@@ -14,6 +15,7 @@ function setSubEnabled(enabled) {
 function render(settings) {
   enabledInput.checked = settings.enabled;
   fixTranslatedInput.checked = settings.fixTranslated;
+  keepVisibleInput.checked = settings.keepVisible;
   setSubEnabled(settings.enabled);
   for (const input of lineInputs) {
     input.checked = Number(input.value) === Number(settings.linesPerBlock);
@@ -29,6 +31,10 @@ enabledInput.addEventListener('change', () => {
 
 fixTranslatedInput.addEventListener('change', () => {
   chrome.storage.sync.set({ fixTranslated: fixTranslatedInput.checked });
+});
+
+keepVisibleInput.addEventListener('change', () => {
+  chrome.storage.sync.set({ keepVisible: keepVisibleInput.checked });
 });
 
 for (const input of lineInputs) {
