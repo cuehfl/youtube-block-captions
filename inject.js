@@ -5,7 +5,8 @@
 //
 // 변환 방식은 두 가지다.
 // - 줄 단위: 자동 자막의 한 줄(타임스탬프 하나)을 그대로 한 블록으로 만든다.
-// - 문장 단위: 자동 번역 자막에 쓴다. YouTube는 번역문을 원문 줄 칸에 단어 정렬로 끼워 넣기 때문에
+// - 문장 단위: 자동 번역 자막에 쓴다(자동 생성 자막의 번역본과, 꾸밈이 없는 업로더 자막의 번역본).
+//   YouTube는 번역문을 원문 줄 칸에 단어 정렬로 끼워 넣기 때문에
 //   마침표만 다음 줄로 밀리거나 문장 대부분이 마지막 줄에 몰린다. 그래서 글자를 모두 이어 붙인 뒤
 //   문장부호를 기준으로 다시 나누고, 표시 시간도 문장 길이에 맞게 다시 배분한다.
 //   문장이 시작하고 끝나는 시각은 같은 영상의 원문 자동 자막(단어별 시각이 정확하다)에서 가져온다.
@@ -27,6 +28,7 @@
   // 문장 단위. 너비는 한글·한자·가나를 2, 그 밖의 글자를 1로 센다.
   const LINE_WIDTH = 60; // 화면 한 줄에 들어가는 정도의 너비
   const SHORT_MS = 1200; // 이보다 짧게 지나가는 문장은 이웃 문장과 한 블록으로 묶는다
+  const MAX_LEAD_MS = 2000; // 짧은 문장을 앞 블록에 묶을 때, 그 문장이 말보다 먼저 보여도 되는 한도
   const MAX_SENTENCE_WIDTH = LINE_WIDTH * 3; // 문장부호 없이 이보다 길어지면 줄 경계에서 끊는다
   const MIN_TERMINATORS_PER_WIDTH = 1 / 300; // 문장부호가 이보다 드물면 줄 단위로 되돌아간다
   // 긴 문장을 나눌 때의 비용. 블록 하나의 비용은 (한 줄 너비에서 모자란 비율)²이다.
@@ -92,7 +94,7 @@
     return typeof url === 'string' && url.includes('/api/timedtext');
   }
 
-  // 자동 생성 자막만 바꾼다. 업로더가 올린 자막은 건드리지 않는다.
+  // 자동 생성 자막인지. 업로더가 올린 자막은 번역본을 문장 단위로 정리할 때만 바꾼다.
   function isAutoCaption(data, url) {
     if (/[?&]kind=asr(&|$)/.test(url)) return true;
     return data.events.some(
@@ -159,8 +161,80 @@
     }
 
     for (const slot of slots) {
+      slot.key = String(slot.start); // 원문 자막의 같은 줄과 짝지을 때 쓴다
       slot.text = slot.tokens.map((t) => t.text).join('');
       slot.isTag = SOUND_TAG.test(slot.text);
+    }
+    return slots;
+  }
+
+  // ---- 업로더가 만든 자막 ----
+  // 업로더 자막을 자동 번역하면, 번역본은 원문과 똑같은 자막 칸(시작 시각·길이)과 줄 구조를 유지하고
+  // 번역문만 그 줄들에 다시 나뉘어 담긴다. 그래서 자동 자막의 번역본과 마찬가지로 빈 줄이 생기고
+  // 짧은 칸에 긴 문장이 몰린다. 여기서는 자막 칸 안의 각 줄을 하나의 "줄"로 삼아 같은 방식으로 다룬다.
+
+  function cueText(ev) {
+    return ev.segs.map((s) => (s && typeof s.utf8 === 'string' ? s.utf8 : '')).join('');
+  }
+
+  // 글꼴·색·위치 같은 꾸밈이 없는 단순한 자막인지. 꾸밈이 있는 자막은 다시 나누면 꾸밈을 잃으므로 건드리지 않는다.
+  function isPlainCues(data) {
+    const blank = (list) => !Array.isArray(list) || list.every((item) => !item || !Object.keys(item).length);
+    if (!blank(data.pens) || !blank(data.wsWinStyles) || !blank(data.wpWinPositions)) return false;
+    return data.events.every((ev) => {
+      if (!ev) return true;
+      if ('wWinId' in ev || 'aAppend' in ev || 'wpWinPosId' in ev || 'wsWinStyleId' in ev || 'id' in ev) return false;
+      return !Array.isArray(ev.segs) || ev.segs.every((s) => !s || (!('pPenId' in s) && !(s.tOffsetMs > 0)));
+    });
+  }
+
+  // 자막 칸마다 줄별 길이를 구한다. 원문 자막에서 구해 두었다가, 자막 칸의 표시 시간을 줄에 나눠 줄 때 쓴다.
+  function lineWeights(events) {
+    const weights = new Map();
+    for (const ev of events) {
+      if (!ev || !Array.isArray(ev.segs)) continue;
+      const lines = cueText(ev).split('\n');
+      if (lines.length > 1) weights.set(Number(ev.tStartMs) || 0, lines.map((line) => textWidth(line.trim())));
+    }
+    return weights;
+  }
+
+  // 업로더 자막에는 단어별 시각이 없으므로 추정한다. 자막 칸의 표시 시간을 원문 줄 길이에 비례해
+  // 줄에 나누고(원문을 모르면 똑같이 나누고), 줄 안에서는 글자 위치에 비례해 단어 시각을 매긴다.
+  function extractCueSlots(events, weights) {
+    const slots = [];
+    for (const ev of events) {
+      if (!ev || !Array.isArray(ev.segs)) continue;
+      const start = Number(ev.tStartMs) || 0;
+      const duration = Number(ev.dDurationMs) || 0;
+      const lines = cueText(ev).split('\n');
+
+      const known = weights && weights.get(start);
+      const usable = known && known.length === lines.length && known.some((w) => w > 0);
+      const weight = lines.map((line, i) => (usable ? known[i] : 1));
+      const total = weight.reduce((sum, w) => sum + w, 0);
+
+      let before = 0;
+      lines.forEach((line, index) => {
+        const lineStart = start + (duration * before) / total;
+        const lineSpan = (duration * weight[index]) / total;
+        before += weight[index];
+
+        const tokens = [];
+        let offset = 0;
+        for (const word of line.match(/\s*\S+\s*/g) || []) {
+          tokens.push({ text: word, time: lineStart + (lineSpan * offset) / line.length });
+          offset += word.length;
+        }
+        slots.push({
+          key: start + ':' + index,
+          start: lineStart,
+          end: start + duration,
+          tokens,
+          text: line,
+          isTag: SOUND_TAG.test(line),
+        });
+      });
     }
     return slots;
   }
@@ -281,7 +355,7 @@
         const next = following ? following.time : nextSlot ? nextSlot.start : null;
         list.push({ end: Math.min(token.time + LAST_WORD_MS, next === null ? Infinity : next), next });
       });
-      if (list.length) marks.set(slot.start, list);
+      if (list.length) marks.set(slot.key, list);
     });
     return marks;
   }
@@ -292,7 +366,7 @@
   // - 없으면: 번역문의 문장 끝 부호가 놓인 시각으로 추정한다. 번역문의 단어 시각은 줄 안에서 고르게
   //   나눈 값일 뿐이라 0.5초 안팎 어긋날 수 있다.
   // 문장부호가 거의 없어 문장으로 나눌 수 없으면 null을 돌려준다.
-  function splitSentences(stream, slots, marks) {
+  function splitSentences(stream, slots, marks, fromCues) {
     const { text, time, slot } = stream;
     const ranges = [];
     const endingsInSlot = new Map(); // 줄 번호 → 그 줄에서 끝난 문장 수
@@ -345,7 +419,7 @@
       // 이 문장이 끝나는 시각: 원문에서 짝을 찾았으면 mark, 못 찾았으면 estimate
       let mark = null;
       if (range.terminated && marks) {
-        const list = marks.get(slots[range.slot].start);
+        const list = marks.get(slots[range.slot].key);
         if (list && list.length === endingsInSlot.get(range.slot)) mark = list[range.ordinal];
       }
       // 추정: 문장 끝 부호와 같은 줄의 다음 토큰 사이. 부호가 줄 맨 앞에 놓인 경우
@@ -362,8 +436,13 @@
       } else if (slot[a] === slot[prev.last]) {
         start = prev.estimate; // 앞 문장이 끝난 줄에서 바로 이어지는 문장
       } else {
-        // 앞 문장이 끝난 줄의 다음 줄(번역문이 비어 있는 줄 포함)부터 이 문장의 말이 시작된다.
-        start = Math.min(time[a], slots[slot[prev.last] + 1].start);
+        // 앞 문장이 끝난 줄과 이 문장의 첫 글자가 있는 줄 사이에, 번역문이 비어 있는 줄이 끼어 있을 수 있다.
+        // 그 줄의 말이 어느 문장의 것인지는 알 수 없다. 자동 자막은 줄이 짧아 다음 문장의 머리인 경우가 많고,
+        // 업로더 자막은 앞 문장의 꼬리("…in the field of computing")인 경우가 많았다.
+        start = fromCues ? time[a] : Math.min(time[a], slots[slot[prev.last] + 1].start);
+        // 앞 문장은 그 빈 줄들이 표시되는 동안에도 남아 있을 수 있다.
+        const before = sentences[sentences.length - 1];
+        for (let m = slot[prev.last] + 1; m < slot[a]; m++) before.naturalEnd = Math.max(before.naturalEnd, slots[m].end);
       }
       if (prev) start = Math.max(start, prev.start);
 
@@ -508,14 +587,17 @@
         open = null;
         continue;
       }
+      // 금방 지나가는 블록에는 뒤 문장을 이어 붙인다. 금방 지나가는 문장도 앞 블록에 붙이지만,
+      // 앞 블록이 길면 붙이지 않는다. 그 문장이 앞 블록이 뜨는 순간부터, 즉 말해지기 한참 전부터 보이기 때문이다.
       const joinable =
         open &&
         !s.isTag &&
         open.end === s.start &&
         open.width + 1 + s.width <= maxWidth &&
-        (mergeFreely || isShort(open) || isShort(s));
+        (mergeFreely || isShort(open) || (isShort(s) && open.end - open.start < MAX_LEAD_MS));
       if (joinable) {
-        open.text += ' ' + s.text;
+        // 대화 표시(-)로 시작하는 문장은 줄을 바꿔 붙인다.
+        open.text += (/^[-–—]\s/.test(s.text) ? '\n' : ' ') + s.text;
         open.width += 1 + s.width;
         open.end = s.end;
       } else {
@@ -593,8 +675,8 @@
       .join('\n');
   }
 
-  function buildSentenceBlocks(slots, linesPerBlock, marks) {
-    const sentences = splitSentences(buildStream(slots), slots, marks);
+  function buildSentenceBlocks(slots, linesPerBlock, marks, fromCues) {
+    const sentences = splitSentences(buildStream(slots), slots, marks, fromCues);
     if (!sentences) return null;
     const blocks = packBlocks(sentences, LINE_WIDTH * linesPerBlock, linesPerBlock > 1);
     balanceDurations(blocks);
@@ -603,27 +685,37 @@
   }
 
   // ---- 원문 자막: 번역 자막의 문장 경계를 실제 말에 맞추는 기준 ----
-  // 번역 자막 요청 주소에서 tlang만 빼면 같은 영상의 원문 자동 자막을 받을 수 있다.
+  // 번역 자막 요청 주소에서 tlang만 빼면 같은 자막 트랙의 원문을 받을 수 있다.
   // 플레이어가 원문 자막을 먼저 불러온 경우에는 그 응답을 그대로 기억해 두고 쓴다.
   const nativeFetch = typeof window.fetch === 'function' ? window.fetch : null;
-  let source = null; // { key, marks }
+  let source = null; // { key, marks: 줄별 문장 경계, weights: 자막 칸의 줄별 길이(업로더 자막만) }
   let sourceLoading = null; // { key, promise }
 
-  // 같은 영상, 같은 원어의 자막인지 가리는 열쇠
+  // 같은 영상의 같은 자막 트랙인지 가리는 열쇠 (번역 여부만 다른 요청은 열쇠가 같다)
   function trackKey(url) {
     const param = (name) => (url.match(new RegExp('[?&]' + name + '=([^&]*)')) || [])[1] || '';
-    return param('v') + '|' + param('lang');
+    return ['v', 'lang', 'kind', 'name'].map(param).join('|');
   }
 
-  function sourceMarksFor(url) {
-    return source && source.key === trackKey(url) ? source.marks : null;
+  function sourceFor(url) {
+    return source && source.key === trackKey(url) ? source : null;
   }
 
   function needsSource(url) {
-    if (!nativeFetch || !isTimedTextUrl(url) || !isTranslated(url)) return false;
-    if (!/[?&]kind=asr(&|$)/.test(url) || sourceMarksFor(url)) return false;
+    if (!nativeFetch || !isTimedTextUrl(url) || !isTranslated(url) || sourceFor(url)) return false;
     const settings = getSettings();
     return settings.enabled && settings.fixTranslated;
+  }
+
+  // 원문 자막에서 번역 자막을 다듬는 데 필요한 것을 뽑아 기억한다.
+  function rememberSource(url, data) {
+    const key = trackKey(url);
+    if (isAutoCaption(data, url)) {
+      source = { key, marks: sentenceMarks(extractSlots(data.events)), weights: null };
+    } else if (isPlainCues(data)) {
+      const weights = lineWeights(data.events);
+      source = { key, marks: sentenceMarks(extractCueSlots(data.events, weights)), weights };
+    }
   }
 
   // 원문 자막을 받아 둔다. 실패하거나 오래 걸리면 그냥 넘어가고, 그때는 문장 경계를 추정한다.
@@ -639,7 +731,7 @@
       .then((response) => (response.ok ? response.text() : ''))
       .then((text) => {
         const data = JSON.parse(text);
-        if (Array.isArray(data.events)) source = { key, marks: sentenceMarks(extractSlots(data.events)) };
+        if (Array.isArray(data.events)) rememberSource(sourceUrl, data);
       })
       .catch(() => {})
       .then(() => {
@@ -652,17 +744,25 @@
 
   // 변환할 대상이 아니면 null을 돌려준다.
   function convertData(data, url, settings) {
-    if (!data || !Array.isArray(data.events) || !isAutoCaption(data, url)) return null;
-    const slots = extractSlots(data.events);
+    if (!data || !Array.isArray(data.events)) return null;
+    const auto = isAutoCaption(data, url);
     const translated = isTranslated(url);
-    if (!translated) source = { key: trackKey(url), marks: sentenceMarks(slots) };
+    if (!translated) rememberSource(url, data);
 
-    const blocks =
-      (settings.fixTranslated &&
-        translated &&
-        buildSentenceBlocks(slots, settings.linesPerBlock, sourceMarksFor(url))) ||
-      buildLineBlocks(slots, settings.linesPerBlock);
-    if (!blocks.length) return null;
+    // 번역 자막: 문장 단위로 다시 나눈다. 자동 생성 자막의 번역본과, 꾸밈이 없는 업로더 자막의 번역본이 대상이다.
+    let blocks = null;
+    if (translated && settings.fixTranslated) {
+      const origin = sourceFor(url);
+      const slots = auto
+        ? extractSlots(data.events)
+        : isPlainCues(data)
+          ? extractCueSlots(data.events, origin && origin.weights)
+          : null;
+      if (slots) blocks = buildSentenceBlocks(slots, settings.linesPerBlock, origin && origin.marks, !auto);
+    }
+    // 그 밖의 자동 생성 자막: 줄 단위 블록으로. 업로더 자막은 그대로 둔다.
+    if (!blocks && auto) blocks = buildLineBlocks(extractSlots(data.events), settings.linesPerBlock);
+    if (!blocks || !blocks.length) return null;
 
     // 블록이 시간 순서대로 겹치지 않게 놓이도록 마무리한다.
     const events = [];
@@ -683,7 +783,7 @@
 
   // 같은 응답이라도 설정이나 원문 자막 유무가 달라지면 결과가 달라진다.
   function conversionKey(settings, url) {
-    return settings.linesPerBlock + '|' + settings.fixTranslated + '|' + (sourceMarksFor(url) ? 'source' : '');
+    return settings.linesPerBlock + '|' + settings.fixTranslated + '|' + (sourceFor(url) ? 'source' : '');
   }
 
   function convertText(text, url) {
@@ -718,12 +818,28 @@
   const originalSend = xhrProto.send;
   const originalAbort = xhrProto.abort;
 
+  // YouTube가 자막 요청을 거절하면(요청이 잦을 때의 429 등) 플레이어는 아무 자막도 띄우지 않는다.
+  // 확장 프로그램 탓인지 가릴 수 있도록 콘솔에 남겨 둔다.
+  function warnIfRejected(status, url) {
+    if (status < 400) return;
+    const what = isTranslated(url) ? '번역 자막' : '자막';
+    console.warn(
+      `[YouTube 자동 자막 블록 표시] YouTube가 ${what} 요청을 거절했습니다 (HTTP ${status}). ` +
+        '이때는 플레이어가 자막을 표시하지 않습니다. 잠시 뒤 페이지를 새로고침해 보세요.'
+    );
+  }
+
+  function onCaptionRequestEnd() {
+    warnIfRejected(this.status, xhrUrls.get(this) || '');
+  }
+
   xhrProto.open = function (method, url, async) {
     try {
       xhrUrls.set(this, String(url));
       waiting.delete(this);
       if (async === false) syncXhrs.add(this);
       else syncXhrs.delete(this);
+      if (isTimedTextUrl(String(url))) this.addEventListener('loadend', onCaptionRequestEnd);
     } catch {}
     return originalOpen.apply(this, arguments);
   };
@@ -801,7 +917,10 @@
       const sourceReady = needsSource(url) ? loadSource(url) : null;
       return promise.then(async (response) => {
         try {
-          if (!response.ok) return response;
+          if (!response.ok) {
+            warnIfRejected(response.status, url);
+            return response;
+          }
           if (sourceReady) await sourceReady;
           const text = await response.clone().text();
           const out = convertText(text, url);
