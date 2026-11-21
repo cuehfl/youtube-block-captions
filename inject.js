@@ -824,7 +824,7 @@
     if (status < 400) return;
     const what = isTranslated(url) ? '번역 자막' : '자막';
     console.warn(
-      `[YouTube 자동 자막 블록 표시] YouTube가 ${what} 요청을 거절했습니다 (HTTP ${status}). ` +
+      `[YouTube 자동 자막 정리기] YouTube가 ${what} 요청을 거절했습니다 (HTTP ${status}). ` +
         '이때는 플레이어가 자막을 표시하지 않습니다. 잠시 뒤 페이지를 새로고침해 보세요.'
     );
   }

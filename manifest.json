@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "YouTube 자동 자막 블록 표시",
-  "short_name": "YT 블록 자막",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
   "version": "1.4.0",
-  "description": "단어가 하나씩 흘러나오는 YouTube 자동 생성 자막을 일반 자막처럼 한 번에 표시하고, 자동 번역 자막은 문장 단위로 정리합니다. 전체 화면에서 레터박스의 자막이 사라지는 현상도 막습니다.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
   "icons": {
@@ -13,7 +14,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "YouTube 자동 자막 블록 표시",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html"
   },
   "content_scripts": [

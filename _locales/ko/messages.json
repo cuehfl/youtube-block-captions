@@ -1,0 +1,70 @@
+{
+  "extName": {
+    "message": "YouTube 자동 자막 정리기",
+    "description": "Chrome 웹 스토어와 확장 프로그램 페이지에 표시되는 이름. 팝업의 페이지 제목으로도 쓴다."
+  },
+  "extShortName": {
+    "message": "자막 정리기",
+    "description": "공간이 좁을 때 쓰는 짧은 이름"
+  },
+  "extDescription": {
+    "message": "단어가 하나씩 흘러나오는 YouTube 자동 생성 자막을 일반 자막처럼 한 번에 표시하고, 자동 번역 자막은 문장 단위로 정리합니다. 전체 화면에서 레터박스의 자막이 사라지는 현상도 막습니다.",
+    "description": "Chrome 웹 스토어와 확장 프로그램 페이지에 표시되는 설명. 132자 이하."
+  },
+  "actionTitle": {
+    "message": "YouTube 자동 자막 정리기",
+    "description": "툴바 아이콘에 마우스를 올렸을 때 표시되는 이름"
+  },
+  "htmlLang": {
+    "message": "ko",
+    "description": "팝업의 <html lang> 속성에 넣는 언어 코드"
+  },
+  "popupHeading": {
+    "message": "자동 자막 정리기",
+    "description": "팝업 맨 위 제목"
+  },
+  "enabledLabel": {
+    "message": "블록 단위로 표시",
+    "description": "자동 생성 자막을 줄 단위로 한 번에 표시하는 스위치"
+  },
+  "enabledHint": {
+    "message": "단어 대신 줄 단위로 한 번에 표시",
+    "description": "블록 표시 스위치 아래 설명"
+  },
+  "linesLabel": {
+    "message": "한 번에 표시할 줄 수",
+    "description": "한 블록에 담을 자막 줄 수를 고르는 항목"
+  },
+  "lines1": {
+    "message": "1줄",
+    "description": "선택지: 블록당 1줄"
+  },
+  "lines2": {
+    "message": "2줄",
+    "description": "선택지: 블록당 2줄"
+  },
+  "lines3": {
+    "message": "3줄",
+    "description": "선택지: 블록당 3줄"
+  },
+  "fixTranslatedLabel": {
+    "message": "번역 자막 문장 정리",
+    "description": "자동 번역 자막을 문장 단위로 다시 나누는 스위치"
+  },
+  "fixTranslatedHint": {
+    "message": "자동 번역 자막을 문장 단위로 다시 나누고 표시 시간을 맞춤",
+    "description": "번역 자막 스위치 아래 설명"
+  },
+  "keepVisibleLabel": {
+    "message": "레터박스 자막 사라짐 방지",
+    "description": "전체 화면에서 레터박스 자막이 사라지지 않게 하는 스위치"
+  },
+  "keepVisibleHint": {
+    "message": "전체 화면에서 영상 밖 검은 영역의 자막이 사라지지 않게 함",
+    "description": "레터박스 스위치 아래 설명"
+  },
+  "popupFooter": {
+    "message": "바꾼 설정은 재생 중인 영상에 바로 적용됩니다. 번역하지 않은 업로더 자막은 그대로 둡니다.",
+    "description": "팝업 아래쪽 안내 문구"
+  }
+}

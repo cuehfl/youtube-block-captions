@@ -2,16 +2,17 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <title>YouTube 자동 자막 블록 표시</title>
+    <title data-i18n="extName">YouTube 자동 자막 정리기</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <h1>자동 자막 블록 표시</h1>
+    <!-- 문구는 popup.js가 _locales에서 브라우저 언어에 맞춰 채운다. 여기 적힌 한국어는 대체 문구다. -->
+    <h1 data-i18n="popupHeading">자동 자막 정리기</h1>
 
     <label class="row" for="enabled">
       <span class="label">
-        블록 단위로 표시
-        <small>단어 대신 줄 단위로 한 번에 표시</small>
+        <span data-i18n="enabledLabel">블록 단위로 표시</span>
+        <small data-i18n="enabledHint">단어 대신 줄 단위로 한 번에 표시</small>
       </span>
       <span class="switch">
         <input type="checkbox" id="enabled" />
@@ -20,18 +21,18 @@
     </label>
 
     <div class="row sub" id="lines" role="radiogroup" aria-labelledby="lines-label">
-      <span class="label" id="lines-label">한 번에 표시할 줄 수</span>
+      <span class="label" id="lines-label" data-i18n="linesLabel">한 번에 표시할 줄 수</span>
       <div class="segmented">
-        <label><input type="radio" name="lines" value="1" /><span>1줄</span></label>
-        <label><input type="radio" name="lines" value="2" /><span>2줄</span></label>
-        <label><input type="radio" name="lines" value="3" /><span>3줄</span></label>
+        <label><input type="radio" name="lines" value="1" /><span data-i18n="lines1">1줄</span></label>
+        <label><input type="radio" name="lines" value="2" /><span data-i18n="lines2">2줄</span></label>
+        <label><input type="radio" name="lines" value="3" /><span data-i18n="lines3">3줄</span></label>
       </div>
     </div>
 
     <label class="row sub" for="fixTranslated">
       <span class="label">
-        번역 자막 문장 정리
-        <small>자동 번역 자막을 문장 단위로 다시 나누고 표시 시간을 맞춤</small>
+        <span data-i18n="fixTranslatedLabel">번역 자막 문장 정리</span>
+        <small data-i18n="fixTranslatedHint">자동 번역 자막을 문장 단위로 다시 나누고 표시 시간을 맞춤</small>
       </span>
       <span class="switch">
         <input type="checkbox" id="fixTranslated" />
@@ -41,8 +42,8 @@
 
     <label class="row" for="keepVisible">
       <span class="label">
-        레터박스 자막 사라짐 방지
-        <small>전체 화면에서 영상 밖 검은 영역의 자막이 사라지지 않게 함</small>
+        <span data-i18n="keepVisibleLabel">레터박스 자막 사라짐 방지</span>
+        <small data-i18n="keepVisibleHint">전체 화면에서 영상 밖 검은 영역의 자막이 사라지지 않게 함</small>
       </span>
       <span class="switch">
         <input type="checkbox" id="keepVisible" />
@@ -50,7 +51,7 @@
       </span>
     </label>
 
-    <p class="hint">
+    <p class="hint" data-i18n="popupFooter">
       바꾼 설정은 재생 중인 영상에 바로 적용됩니다. 번역하지 않은 업로더 자막은 그대로 둡니다.
     </p>
 

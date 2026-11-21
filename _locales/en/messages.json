@@ -1,0 +1,70 @@
+{
+  "extName": {
+    "message": "Tidy Captions for YouTube",
+    "description": "Extension name shown in the Chrome Web Store and on the extensions page. Also the popup's page title."
+  },
+  "extShortName": {
+    "message": "Tidy Captions",
+    "description": "Short extension name used where space is limited."
+  },
+  "extDescription": {
+    "message": "Shows YouTube auto-captions a line at a time, regroups translated captions into sentences, and stops letterbox captions vanishing.",
+    "description": "Extension description shown in the Chrome Web Store and on the extensions page. At most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Tidy Captions for YouTube",
+    "description": "Tooltip shown when hovering over the toolbar icon."
+  },
+  "htmlLang": {
+    "message": "en",
+    "description": "Language code set on the popup's <html lang> attribute."
+  },
+  "popupHeading": {
+    "message": "Tidy Captions",
+    "description": "Heading at the top of the popup."
+  },
+  "enabledLabel": {
+    "message": "Show captions as blocks",
+    "description": "Toggle that shows auto-generated captions a full line at a time."
+  },
+  "enabledHint": {
+    "message": "Show a full line at once instead of word by word",
+    "description": "Explanation under the block display toggle."
+  },
+  "linesLabel": {
+    "message": "Lines shown at once",
+    "description": "Label for choosing how many caption lines one block holds."
+  },
+  "lines1": {
+    "message": "1",
+    "description": "Option: one line per block. Kept to a bare number so the three options fit beside the label."
+  },
+  "lines2": {
+    "message": "2",
+    "description": "Option: two lines per block."
+  },
+  "lines3": {
+    "message": "3",
+    "description": "Option: three lines per block."
+  },
+  "fixTranslatedLabel": {
+    "message": "Tidy translated captions",
+    "description": "Toggle that regroups auto-translated captions into sentences."
+  },
+  "fixTranslatedHint": {
+    "message": "Split auto-translated captions into sentences and fix their timing",
+    "description": "Explanation under the translated caption toggle."
+  },
+  "keepVisibleLabel": {
+    "message": "Keep letterbox captions visible",
+    "description": "Toggle that stops captions in the letterbox from disappearing in full screen."
+  },
+  "keepVisibleHint": {
+    "message": "Stop captions in the black bars from vanishing in full screen",
+    "description": "Explanation under the letterbox toggle."
+  },
+  "popupFooter": {
+    "message": "Changes apply to the playing video right away. Uploaded captions that aren't translated are left as they are.",
+    "description": "Note at the bottom of the popup."
+  }
+}

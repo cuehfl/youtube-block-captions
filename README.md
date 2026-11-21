@@ -1,4 +1,4 @@
-# YouTube 자동 자막 블록 표시
+# YouTube 자동 자막 정리기
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
 ![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)
@@ -135,6 +135,7 @@ flowchart LR
 | `caption-visibility.css` | 전체 화면에서 레터박스 자막이 사라지는 현상 방지 |
 | `popup.html` / `popup.css` / `popup.js` | 툴바 설정 화면(라이트·다크 모드 지원) |
 | `icons/` | 확장 프로그램 아이콘 |
+| `_locales/` | 확장 프로그램 이름·설명의 언어별 문구(`en`: Tidy Captions for YouTube, `ko`: YouTube 자동 자막 정리기) |
 
 ## 권한과 개인정보
 
