@@ -6,6 +6,7 @@
 단어가 하나씩 흘러나오는 YouTube **자동 생성 자막**을 일반 자막처럼 **한 줄씩 한 번에** 보여 주는 Chrome 확장 프로그램입니다.
 **자동 번역 자막**은 문장 단위로 다시 나누고 표시 시간을 실제 말에 맞춰 정리합니다.
 전체 화면에서 **레터박스(영상 밖 검은 영역)의 자막이 사라지는 현상**도 막습니다.
+여러 언어의 자막이 달린 영상에서는 엉뚱한 언어 대신 **영상의 원래 언어 자막**이 먼저 뜨게 합니다.
 
 ## 무엇이 달라지나요
 
@@ -48,6 +49,34 @@ Windows의 Chrome은 전체 화면에서 영상 위에 겹쳐 그려지는 것�
 
 **레터박스 자막 사라짐 방지**를 켜 두면, 자막이 떠 있는 동안 영상 한가운데에 눈에 보이지 않는 점 하나를 겹쳐 두어 자막이 그대로 보이게 합니다.
 
+### 여러 언어의 자막이 달린 영상
+
+업로더가 여러 언어로 자막을 올린 영상에서 YouTube가 처음 띄우는 자막은 영상의 원래 언어와 상관없이 정해질 때가 많습니다.
+YouTube 표시 언어(예: 한국어)의 자막이 있으면 그 자막이 뜨지만, 없으면 일본어 노래에 영어 자막이, 영어 강연에 베트남어 자막이 뜨기도 합니다.
+마지막으로 고른 자막 언어를 기억했다가 다음 영상에 그대로 쓰는 탓도 있습니다.
+
+**원어 자막 우선**을 켜 두면, 자막이 처음 켜질 때 영상의 원래 언어(번역 전 원어) 자막으로 바꿉니다.
+
+| 영상 | YouTube가 고른 자막 | 원어 자막 우선 |
+| --- | --- | --- |
+| 영어 강연 (자막 60여 개, 한국어 자막 없음) | 베트남어 | 영어 |
+| 일본어 노래 (영어·일본어 자막) | 영어 | 일본어 |
+| 한국어로 더빙된 영어 영상 (한국어 자막 없음) | 일본어 | 영어 |
+
+<sub>※ 동작을 설명하기 위한 예시입니다.</sub>
+
+원래 언어는 다음 순서로 알아냅니다.
+
+1. **더빙 영상**: 오디오 트랙 중 YouTube가 '원본'으로 표시한 트랙의 언어. 한국어 더빙을 듣고 있어도 원본 언어를 씁니다.
+2. **음악이 아닌 영상**: 자동 생성 자막의 언어. 음성 인식 언어라 실제로 말하는 언어와 맞습니다. 일본어 제목을 단 영어 방송 클립처럼 제목과 말하는 언어가 다른 영상도 맞힙니다.
+3. **그 밖의 영상**: 제목과 설명의 언어(Chrome 내장 언어 감지). 노래에는 음성 인식 언어가 엉뚱하게 잡히는 일이 잦아서(일본 노래에 폴란드어 자동 자막 등), 음악 영상의 자동 생성 자막 언어는 제목·설명에서도 그 언어가 보일 때만 믿습니다.
+
+같은 언어의 업로더 자막이 있으면 자동 생성 자막보다 업로더 자막을 고릅니다.
+원래 언어를 알 수 없거나 그 언어의 자막이 없으면 YouTube가 고른 자막을 그대로 둡니다.
+
+**내 언어 자막이 있으면 우선**(기본으로 켜짐)을 켜 두면, YouTube 표시 언어로 된 업로더 자막이 있을 때는 원어 대신 그 자막을 띄웁니다. 즉 한국어 자막이 있으면 한국어, 없으면 원어입니다.
+끄면 한국어 자막이 있어도 항상 원어 자막을 띄웁니다.
+
 ## 기능
 
 - **자동 생성 자막을 블록 단위로 표시** — 단어별로 나타나던 자막을 줄 단위로 한 번에 표시합니다.
@@ -62,6 +91,12 @@ Windows의 Chrome은 전체 화면에서 영상 위에 겹쳐 그려지는 것�
   - 2~3줄로 설정하면, 한 줄에 다 들어가지 않는 블록은 줄 길이가 고르게 직접 줄바꿈합니다.
   - `[음악]`, `(박수)` 같은 효과음 표시는 따로 떼어 둡니다.
 - **레터박스 자막 사라짐 방지** — 전체 화면에서 영상 밖 검은 영역에 놓인 자막이 사라지지 않게 합니다. 업로더 자막을 포함한 모든 자막에 적용되며, 블록 단위 표시를 꺼도 따로 동작합니다.
+- **원어 자막 우선** — 자막이 처음 켜질 때 YouTube가 고른 언어 대신 영상의 원래 언어 자막을 띄웁니다.
+  - 영상마다 자막이 처음 켜질 때 한 번만 바꿉니다. 그 뒤에 메뉴에서 다른 언어를 고르면 그대로 둡니다.
+  - 자막이 꺼져 있으면 켜지 않습니다. 자막 버튼(또는 `C` 키)으로 처음 켤 때 적용됩니다.
+  - 설정 메뉴에서 직접 언어를 골라 자막을 켠 경우에는 바꾸지 않습니다.
+  - 광고가 나오는 동안은 기다렸다가 본 영상의 자막에 적용합니다.
+  - 다른 사이트에 삽입한 플레이어에서 삽입한 쪽이 자막 언어를 정해 둔 경우(`cc_lang_pref`)에는 따릅니다.
 - **자막 스타일 유지** — 자막 데이터만 바꾸고 그리기는 YouTube 플레이어가 그대로 하므로 글꼴·크기·색·위치 등 사용자의 자막 설정이 유지됩니다.
 - **업로더 자막의 원문은 그대로** — 블록 변환은 자동 생성 자막에만 적용합니다. 업로더가 직접 올린 자막은 자동 번역해서 볼 때만 문장 단위로 정리하고, 번역하지 않은 원문에는 손대지 않습니다.
 - **즉시 적용** — 설정을 바꾸면 재생 중인 영상의 자막을 바로 다시 불러옵니다.
@@ -100,8 +135,11 @@ YouTube에서 자동 생성 자막(예: "한국어(자동 생성됨)")이나 자
 | ↳ 한 번에 표시할 줄 수 | 1줄 | 한 블록에 담을 줄 수(1~3줄)입니다. |
 | ↳ 번역 자막 문장 정리 | 켬 | 자동 번역 자막을 문장 단위로 다시 나누고 표시 시간을 맞춥니다. 끄면 번역 자막도 줄 단위로만 표시합니다. |
 | 레터박스 자막 사라짐 방지 | 켬 | 전체 화면에서 영상 밖 검은 영역의 자막이 사라지지 않게 합니다. |
+| 원어 자막 우선 | 켬 | 자막이 처음 켜질 때 영상의 원래 언어 자막으로 바꿉니다. |
+| ↳ 내 언어 자막이 있으면 우선 | 켬 | YouTube 표시 언어로 된 업로더 자막이 있으면 원어 대신 그 자막을 띄웁니다. 그 언어로 자동 번역해 보던 자막도 그대로 둡니다. |
 
-↳ 표시가 붙은 두 설정은 **블록 단위로 표시**를 끄면 비활성화됩니다. **레터박스 자막 사라짐 방지**는 따로 동작합니다.
+↳ 표시가 붙은 설정은 바로 위의 설정(**블록 단위로 표시**, **원어 자막 우선**)을 끄면 비활성화됩니다. **레터박스 자막 사라짐 방지**는 따로 동작합니다.
+자막 표시 설정은 재생 중인 영상에 바로 적용되고, 자막 언어 설정은 다음에 자막이 켜질 때(다음 영상)부터 적용됩니다.
 
 설정은 `chrome.storage.sync`에 저장되므로, Chrome 동기화를 켜 두면 같은 계정으로 로그인한 다른 기기에도 적용됩니다.
 
@@ -112,8 +150,11 @@ flowchart LR
     popup["popup.js<br/>설정 화면"] -- "chrome.storage.sync" --> bridge["bridge.js<br/>격리된 world"]
     bridge -- "변환 설정 + 변경 이벤트" --> inject["inject.js<br/>페이지(MAIN) world"]
     bridge -- "사라짐 방지 켬/끔" --> css["caption-visibility.css"]
+    bridge -- "자막 언어 설정 + 언어 감지 결과" --> lang["caption-language.js<br/>페이지(MAIN) world"]
     player["YouTube 플레이어"] -- "/api/timedtext 요청" --> inject
     inject -- "블록 형식으로 바꾼 응답" --> player
+    inject -- "자막 요청 알림" --> lang
+    lang -- "원어 자막으로 바꾸기<br/>setOption('captions', 'track')" --> player
     css -. "자막이 떠 있는 동안<br/>영상 가운데에 보이지 않는 점" .-> player
 ```
 
@@ -124,6 +165,11 @@ flowchart LR
 3. 번역 자막을 요청하면, 요청 주소에서 `tlang`만 뺀 원문 자막을 먼저 받아 둔 다음 원래 요청을 보냅니다(보통 0.2초쯤 늦어집니다). 원문을 3초 안에 받지 못하면 번역문만으로 문장 경계 시각을 추정합니다.
 4. 페이지 world에서는 `chrome.storage`를 쓸 수 없으므로, `bridge.js`가 변환 설정(블록 표시, 줄 수, 문장 정리)을 `<html data-yt-block-captions>` 속성에 적어 전달합니다. 이 설정이 바뀌면 이벤트로 알리고, `inject.js`가 플레이어에 자막을 다시 불러오도록 요청합니다.
 5. **레터박스 자막 사라짐 방지**가 켜져 있으면 `bridge.js`가 `<html data-yt-caption-keep-visible>` 속성을 붙입니다. `caption-visibility.css`는 이 속성이 있고 자막 창이 떠 있을 때만 플레이어 한가운데에 4px짜리 점을 영상보다 위에 그립니다. 플레이어의 한가운데는 레터박스가 어느 쪽에 생기든 항상 영상 안쪽입니다. 완전히 투명하면 겹친 것으로 치지 않으므로 눈에 띄지 않을 만큼 옅은 색(불투명도 2%)을 씁니다. 이 설정만 바뀔 때는 자막을 다시 불러오지 않습니다.
+6. **원어 자막 우선**은 `caption-language.js`(페이지 world)가 맡습니다. `inject.js`는 자막 요청이 나갈 때마다 이벤트로 알리고, `caption-language.js`는 그 영상에서 처음 나간 요청일 때 플레이어가 고른 자막(`getOption('captions', 'track')`)과 자막 목록을 살펴 원어 자막이 아니면 `setOption('captions', 'track', …)`으로 바꿉니다. 요청 직후에 바꾸므로 잘못 고른 자막의 응답이 화면에 비치기 전에 끝납니다.
+   - 원래 언어를 알아내는 데에는 플레이어 응답(`getPlayerResponse()`)의 정보를 씁니다. 더빙 영상의 원본 오디오는 오디오 형식의 `xtags`(protobuf)에 `acont=original`로 표시되어 있습니다. 제목과 설명은 `videoDetails`에 든 원래 글(시청자 언어로 번역되지 않은 글)을 씁니다.
+   - 페이지 world에서는 Chrome 내장 언어 감지(`chrome.i18n.detectLanguage`)를 쓸 수 없으므로 `bridge.js`가 대신 감지해 이벤트로 돌려줍니다. 0.5초 안에 답이 없으면 제목·설명 언어 없이 판단합니다.
+   - 자막 언어 설정은 `bridge.js`가 `<html data-yt-caption-language>` 속성에 적어 전달합니다. 이 설정은 다음에 자막이 켜질 때 쓰이므로, 바뀌어도 자막을 다시 불러오지 않습니다.
+   - 설정 메뉴(`.ytp-settings-menu`)를 누른 뒤 1.5초 안에 처음 켜진 자막은 사용자가 고른 것으로 보고 바꾸지 않습니다. 광고 자막 요청은 광고 영상의 ID로 나가므로 본 영상과 섞이지 않고, 광고가 나오는 동안 본 영상의 자막 요청이 나가면 광고가 끝난 뒤에 살펴봅니다.
 
 ### 파일 구성
 
@@ -131,7 +177,8 @@ flowchart LR
 | --- | --- |
 | `manifest.json` | 확장 프로그램 정의(Manifest V3) |
 | `inject.js` | 자막 응답 가로채기와 블록 변환 로직 |
-| `bridge.js` | 저장된 설정을 페이지 스크립트와 CSS에 전달 |
+| `caption-language.js` | 자막이 처음 켜질 때 원래 언어의 자막 고르기 |
+| `bridge.js` | 저장된 설정을 페이지 스크립트와 CSS에 전달, 제목·설명의 언어 감지 |
 | `caption-visibility.css` | 전체 화면에서 레터박스 자막이 사라지는 현상 방지 |
 | `popup.html` / `popup.css` / `popup.js` | 툴바 설정 화면(라이트·다크 모드 지원) |
 | `icons/` | 확장 프로그램 아이콘 |
@@ -142,6 +189,7 @@ flowchart LR
 - 요청하는 권한은 설정 저장용 `storage` 하나뿐입니다.
 - 스크립트는 `youtube.com`, `youtube-nocookie.com` 페이지에서만 실행됩니다.
 - 외부 서버로 데이터를 보내거나 사용 기록을 수집하지 않습니다. 확장 프로그램이 직접 보내는 요청은 번역 자막을 정리할 때 YouTube에서 원문 자막을 받아 오는 요청뿐입니다.
+- 영상 제목·설명의 언어 감지는 Chrome에 들어 있는 언어 감지 기능으로 브라우저 안에서 처리합니다.
 
 ## 알려진 제한
 
@@ -150,7 +198,9 @@ flowchart LR
 - 번역문에 문장부호가 너무 적으면 문장으로 나누지 않고 줄 단위 표시로 되돌아갑니다.
 - 원문 자막을 받지 못하면 문장 경계 시각이 실제 말과 0.5초 안팎 어긋날 수 있습니다.
 - 레터박스 자막 사라짐 방지는 이 현상이 나타나던 Windows 환경(OLED 모니터)에서 효과를 확인했습니다. 현상이 일어나지 않는 환경에서는 켜 두어도 눈에 보이는 변화가 없습니다.
-- YouTube의 내부 자막 요청 방식이나 응답 구조, 플레이어의 자막 요소 구조(`.ytp-caption-window-container`, `.caption-window`)가 바뀌면 동작하지 않을 수 있습니다.
+- 원래 언어를 알아내는 규칙은 어림 규칙입니다. 자동 생성 자막도 더빙도 없는 영상은 제목·설명의 언어로 판단하므로, 영어로 제목을 단 일본어 애니메이션 예고편처럼 글과 말의 언어가 다르면 틀릴 수 있습니다. 음악 영상은 제목·설명이 영어 위주이면 영어 자막을 고를 수 있습니다.
+- 원어 자막으로 바꾸면 YouTube는 이를 마지막으로 고른 언어로 기억해 다음 영상에서 먼저 고릅니다. 이 설정이 켜져 있는 동안은 영상마다 다시 고르므로 상관없지만, 설정을 끄면 YouTube가 기억한 언어가 뜰 수 있습니다.
+- YouTube의 내부 자막 요청 방식이나 응답 구조, 플레이어의 자막 요소 구조(`.ytp-caption-window-container`, `.caption-window`)나 플레이어 API(`getOption`/`setOption`의 `captions` 모듈)가 바뀌면 동작하지 않을 수 있습니다.
 
 ## 문제 해결
 
@@ -158,6 +208,7 @@ flowchart LR
 - **일부 영상에서만 그대로일 때** — 업로더가 올린 자막을 번역 없이 보고 있거나, 글꼴·위치 같은 꾸밈이 들어간 업로더 자막이거나, json3가 아닌 형식으로 받은 자막일 수 있습니다. 이런 자막은 바꾸지 않습니다.
 - **번역 자막이 줄 단위로만 나올 때** — 설정에서 **번역 자막 문장 정리**가 켜져 있는지 확인하세요. 켜져 있어도 번역문에 문장부호가 거의 없으면 줄 단위로 표시됩니다.
 - **전체 화면에서 영상 밖의 자막이 사라질 때** — 설정에서 **레터박스 자막 사라짐 방지**가 켜져 있는지 확인하세요. 이 설정은 블록 단위 표시와 따로 동작하므로, 블록 표시를 끈 상태에서도 켜 둘 수 있습니다.
+- **원어가 아닌 자막이 뜰 때** — **내 언어 자막이 있으면 우선**이 켜져 있으면 YouTube 표시 언어의 업로더 자막이 원어보다 먼저입니다. 원래 언어를 알아내지 못했거나 그 언어의 자막이 없는 영상은 YouTube가 고른 자막을 그대로 둡니다. 이미 재생 중인 영상에는 설정을 바꿔도 적용되지 않으니 다음 영상에서 확인하세요.
 
 ## 개발
 
@@ -176,6 +227,8 @@ A Chrome extension (Manifest V3, Chrome 111+) that shows YouTube's **auto-genera
 For **auto-translated captions**, it re-splits the text into sentences and re-times them using the word timings of the original auto-generated track.
 
 It works by intercepting the player's `/api/timedtext` (json3) responses and rewriting the caption events, so the player still renders them with your caption style settings. Captions uploaded by the creator are left untouched.
+
+When a video has captions in many languages, YouTube often turns on an unrelated language first. With **Original-language captions first**, the extension switches to captions in the video's original language when captions first turn on (the original audio track for dubbed videos, the speech-recognition language for non-music videos, and otherwise the language of the title and description via Chrome's built-in language detection). Captions in your YouTube language are kept by default, and languages you pick yourself are never changed.
 
 It also fixes captions disappearing in fullscreen when they sit only in the letterbox (the black bars outside the video). This happens with Chrome on Windows on some monitors and graphics drivers. While captions are shown, the extension places an invisible dot over the center of the video so the captions stay visible. This option has its own switch and works on all captions.
 

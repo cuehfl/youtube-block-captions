@@ -18,6 +18,7 @@
 
   const SETTINGS_ATTR = 'data-yt-block-captions';
   const CHANGED_EVENT = 'yt-block-captions:changed';
+  const CAPTION_REQUEST_EVENT = 'yt-block-captions:caption-request'; // caption-language.js가 듣는다
   const DEFAULTS = { enabled: true, linesPerBlock: 1, fixTranslated: true };
 
   const MIN_DURATION_MS = 100;
@@ -833,13 +834,24 @@
     warnIfRejected(this.status, xhrUrls.get(this) || '');
   }
 
+  // 플레이어가 자막을 불러갈 때마다 알린다. caption-language.js는 이때 플레이어가 고른 자막 언어를 살핀다.
+  // 블록 변환 설정과 상관없이 알린다.
+  function announceCaptionRequest(url) {
+    try {
+      document.dispatchEvent(new CustomEvent(CAPTION_REQUEST_EVENT, { detail: url }));
+    } catch {}
+  }
+
   xhrProto.open = function (method, url, async) {
     try {
       xhrUrls.set(this, String(url));
       waiting.delete(this);
       if (async === false) syncXhrs.add(this);
       else syncXhrs.delete(this);
-      if (isTimedTextUrl(String(url))) this.addEventListener('loadend', onCaptionRequestEnd);
+      if (isTimedTextUrl(String(url))) {
+        this.addEventListener('loadend', onCaptionRequestEnd);
+        announceCaptionRequest(String(url));
+      }
     } catch {}
     return originalOpen.apply(this, arguments);
   };
@@ -913,6 +925,7 @@
         url = typeof input === 'string' ? input : (input && input.url) || String(input);
       } catch {}
       if (!isTimedTextUrl(url)) return promise;
+      announceCaptionRequest(url);
 
       const sourceReady = needsSource(url) ? loadSource(url) : null;
       return promise.then(async (response) => {

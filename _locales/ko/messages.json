@@ -63,8 +63,24 @@
     "message": "전체 화면에서 영상 밖 검은 영역의 자막이 사라지지 않게 함",
     "description": "레터박스 스위치 아래 설명"
   },
+  "originalCaptionsLabel": {
+    "message": "원어 자막 우선",
+    "description": "자막이 처음 켜질 때 영상의 원래 언어 자막으로 바꾸는 스위치"
+  },
+  "originalCaptionsHint": {
+    "message": "자막이 켜질 때 YouTube가 고른 언어 대신 영상의 원래 언어 자막을 띄움",
+    "description": "원어 자막 스위치 아래 설명"
+  },
+  "preferUiLanguageLabel": {
+    "message": "내 언어 자막이 있으면 우선",
+    "description": "YouTube 표시 언어로 된 업로더 자막이 있으면 그 자막을 띄우는 하위 스위치"
+  },
+  "preferUiLanguageHint": {
+    "message": "YouTube 표시 언어로 된 업로더 자막이 있으면 원어 대신 그 자막을 띄움",
+    "description": "내 언어 우선 스위치 아래 설명"
+  },
   "popupFooter": {
-    "message": "바꾼 설정은 재생 중인 영상에 바로 적용됩니다. 번역하지 않은 업로더 자막은 그대로 둡니다.",
+    "message": "표시 설정은 재생 중인 영상에 바로, 자막 언어 설정은 다음에 자막이 켜질 때부터 적용됩니다. 번역하지 않은 업로더 자막의 내용은 바꾸지 않습니다.",
     "description": "팝업 아래쪽 안내 문구"
   }
 }

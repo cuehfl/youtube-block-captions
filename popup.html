@@ -20,7 +20,7 @@
       </span>
     </label>
 
-    <div class="row sub" id="lines" role="radiogroup" aria-labelledby="lines-label">
+    <div class="row sub" data-parent="enabled" id="lines" role="radiogroup" aria-labelledby="lines-label">
       <span class="label" id="lines-label" data-i18n="linesLabel">한 번에 표시할 줄 수</span>
       <div class="segmented">
         <label><input type="radio" name="lines" value="1" /><span data-i18n="lines1">1줄</span></label>
@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <label class="row sub" for="fixTranslated">
+    <label class="row sub" data-parent="enabled" for="fixTranslated">
       <span class="label">
         <span data-i18n="fixTranslatedLabel">번역 자막 문장 정리</span>
         <small data-i18n="fixTranslatedHint">자동 번역 자막을 문장 단위로 다시 나누고 표시 시간을 맞춤</small>
@@ -51,8 +51,30 @@
       </span>
     </label>
 
+    <label class="row" for="originalCaptions">
+      <span class="label">
+        <span data-i18n="originalCaptionsLabel">원어 자막 우선</span>
+        <small data-i18n="originalCaptionsHint">자막이 켜질 때 YouTube가 고른 언어 대신 영상의 원래 언어 자막을 띄움</small>
+      </span>
+      <span class="switch">
+        <input type="checkbox" id="originalCaptions" />
+        <span class="track"></span>
+      </span>
+    </label>
+
+    <label class="row sub" data-parent="originalCaptions" for="preferUiLanguage">
+      <span class="label">
+        <span data-i18n="preferUiLanguageLabel">내 언어 자막이 있으면 우선</span>
+        <small data-i18n="preferUiLanguageHint">YouTube 표시 언어로 된 업로더 자막이 있으면 원어 대신 그 자막을 띄움</small>
+      </span>
+      <span class="switch">
+        <input type="checkbox" id="preferUiLanguage" />
+        <span class="track"></span>
+      </span>
+    </label>
+
     <p class="hint" data-i18n="popupFooter">
-      바꾼 설정은 재생 중인 영상에 바로 적용됩니다. 번역하지 않은 업로더 자막은 그대로 둡니다.
+      표시 설정은 재생 중인 영상에 바로, 자막 언어 설정은 다음에 자막이 켜질 때부터 적용됩니다. 번역하지 않은 업로더 자막의 내용은 바꾸지 않습니다.
     </p>
 
     <script src="popup.js"></script>
