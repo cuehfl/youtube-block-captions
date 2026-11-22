@@ -3,12 +3,11 @@ const DEFAULTS = {
   linesPerBlock: 1,
   fixTranslated: true,
   keepVisible: true,
-  originalCaptions: true,
-  preferUiLanguage: true,
+  myLanguageCaptions: true,
 };
 
 // 켜고 끄는 스위치들. 요소 id가 곧 저장되는 설정 이름이다.
-const SWITCHES = ['enabled', 'fixTranslated', 'keepVisible', 'originalCaptions', 'preferUiLanguage'];
+const SWITCHES = ['enabled', 'fixTranslated', 'keepVisible', 'myLanguageCaptions'];
 
 // data-i18n이 붙은 요소의 문구를 브라우저 언어에 맞는 _locales 메시지로 바꾼다.
 // 메시지를 찾지 못하면 HTML에 적힌 한국어 문구를 그대로 둔다.

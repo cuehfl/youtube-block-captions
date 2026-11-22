@@ -14,8 +14,7 @@
     linesPerBlock: 1,
     fixTranslated: true,
     keepVisible: true,
-    originalCaptions: true,
-    preferUiLanguage: true,
+    myLanguageCaptions: true,
   };
 
   let published = null;
@@ -25,8 +24,7 @@
     root.toggleAttribute(KEEP_VISIBLE_ATTR, Boolean(settings.keepVisible));
 
     // 자막 언어 설정은 다음에 자막이 켜질 때 쓰이므로 속성만 바꿔 둔다.
-    const { originalCaptions, preferUiLanguage } = settings;
-    root.setAttribute(LANGUAGE_ATTR, JSON.stringify({ originalCaptions, preferUiLanguage }));
+    root.setAttribute(LANGUAGE_ATTR, JSON.stringify({ myLanguageCaptions: settings.myLanguageCaptions }));
 
     // 자막 변환에 쓰이는 설정이 바뀌었을 때만 자막을 다시 불러오게 한다.
     const { enabled, linesPerBlock, fixTranslated } = settings;

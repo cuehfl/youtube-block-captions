@@ -63,24 +63,16 @@
     "message": "Stop captions in the black bars from vanishing in full screen",
     "description": "Explanation under the letterbox toggle."
   },
-  "originalCaptionsLabel": {
-    "message": "Original-language captions first",
-    "description": "Toggle that switches captions to the video's original language when they first turn on."
+  "myLanguageLabel": {
+    "message": "Captions in my language",
+    "description": "Toggle that shows captions in the user's YouTube language, auto-translating if needed."
   },
-  "originalCaptionsHint": {
-    "message": "When captions turn on, show the video's original language instead of YouTube's pick",
-    "description": "Explanation under the original-language toggle."
-  },
-  "preferUiLanguageLabel": {
-    "message": "Prefer my language",
-    "description": "Sub-toggle: keep captions in the user's YouTube language when the uploader provided them."
-  },
-  "preferUiLanguageHint": {
-    "message": "If the uploader added captions in your YouTube language, show those instead",
-    "description": "Explanation under the prefer-my-language toggle."
+  "myLanguageHint": {
+    "message": "When captions turn on, show captions in your YouTube language, auto-translating the original if there are none",
+    "description": "Explanation under the my-language toggle."
   },
   "popupFooter": {
-    "message": "Display settings apply to the playing video right away; caption language settings apply the next time captions turn on. The text of untranslated uploaded captions is left as it is.",
+    "message": "Display settings apply to the playing video right away; \"Captions in my language\" applies the next time captions turn on. The text of untranslated uploaded captions is left as it is.",
     "description": "Note at the bottom of the popup."
   }
 }

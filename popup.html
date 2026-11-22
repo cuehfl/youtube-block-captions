@@ -51,30 +51,19 @@
       </span>
     </label>
 
-    <label class="row" for="originalCaptions">
+    <label class="row" for="myLanguageCaptions">
       <span class="label">
-        <span data-i18n="originalCaptionsLabel">원어 자막 우선</span>
-        <small data-i18n="originalCaptionsHint">자막이 켜질 때 YouTube가 고른 언어 대신 영상의 원래 언어 자막을 띄움</small>
+        <span data-i18n="myLanguageLabel">내 언어로 자막 보기</span>
+        <small data-i18n="myLanguageHint">자막이 켜질 때 내 언어(YouTube 표시 언어) 자막을 띄우고, 없으면 원어 자막을 자동 번역</small>
       </span>
       <span class="switch">
-        <input type="checkbox" id="originalCaptions" />
-        <span class="track"></span>
-      </span>
-    </label>
-
-    <label class="row sub" data-parent="originalCaptions" for="preferUiLanguage">
-      <span class="label">
-        <span data-i18n="preferUiLanguageLabel">내 언어 자막이 있으면 우선</span>
-        <small data-i18n="preferUiLanguageHint">YouTube 표시 언어로 된 업로더 자막이 있으면 원어 대신 그 자막을 띄움</small>
-      </span>
-      <span class="switch">
-        <input type="checkbox" id="preferUiLanguage" />
+        <input type="checkbox" id="myLanguageCaptions" />
         <span class="track"></span>
       </span>
     </label>
 
     <p class="hint" data-i18n="popupFooter">
-      표시 설정은 재생 중인 영상에 바로, 자막 언어 설정은 다음에 자막이 켜질 때부터 적용됩니다. 번역하지 않은 업로더 자막의 내용은 바꾸지 않습니다.
+      표시 설정은 재생 중인 영상에 바로, '내 언어로 자막 보기'는 다음에 자막이 켜질 때부터 적용됩니다. 번역하지 않은 업로더 자막의 내용은 바꾸지 않습니다.
     </p>
 
     <script src="popup.js"></script>
